@@ -26,14 +26,50 @@ function calculateOrder(order: Order){
     return { subtotal, deliveryCost, urgencyCost, total }
 }
 
-//Функция printOrder(order: Order): void. 
-// Она печатает расчёт заказа.
+//Добавьте функцию validateOrder(order: Order): string | null. 
+// Она возвращает null для корректного заказа и текст причины для некорректного. 
+// Реализуйте её без any.
 
-function printOrder(order: Order): void {
-    const result = calculateOrder(order)
-    console.log(`${order.title} | подытог: ${result.subtotal} | доставка: ${result.deliveryCost} | срочность: ${result.urgencyCost} | итого: ${result.total}`)
+function validateOrder(order: Order): string | null {
+    // Проверка названия (пустая строка или строка из пробелов)
+    if (order.title.trim() === '') {
+        return 'название не может быть пустым';
+    }
+
+    // Проверка цены (должна быть конечным числом и неотрицательной)
+    if (!Number.isFinite(order.price) || order.price < 0) {
+        return 'цена должна быть неотрицательным конечным числом';
+    }
+
+    // Проверка количества (должно быть целым числом > 0)
+    if (!Number.isInteger(order.quantity) || order.quantity <= 0) {
+        return 'количество должно быть целым числом больше 0';
+    }
+
+    return null; // Если все проверки пройдены — ошибок нет
 }
 
+//Функция printOrder(order: Order): void. 
+// Она печатает расчёт заказа.
+//  printOrder(order: Order): void: она сначала запускает проверку. 
+// Для корректного заказа функция печатает расчёт, 
+// а для некорректного – только ошибку.
+
+function printOrder(order: Order): void {
+    const error = validateOrder(order);
+    
+    if (error !== null) {
+        // Если есть ошибка — печатаем только её
+        console.log(`Ошибка заказа «${order.title}»: ${error}`);
+        return;
+    }
+    
+    // Если ошибок нет — считаем и печатаем
+    const result = calculateOrder(order);
+    console.log(`${order.title} | подытог: ${result.subtotal} | доставка: ${result.deliveryCost} | срочность: ${result.urgencyCost} | итого: ${result.total}`);
+}
+
+// заказы 
 const order1: Order = {
     title: "Набор стикеров",
     price: 250,
@@ -50,6 +86,26 @@ const order2: Order = {
     isUrgent: true
 }
 
+// Добавьте два ошибочных заказа: «Значок» и «Плакат».
+
+const order3: Order = {
+    title: "Значок",
+    price: 150,
+    quantity: 0, // Ошибка: количество равно 0
+    delivery: "pickup",
+    isUrgent: false
+}
+
+const order4: Order = {
+    title: "Плакат",
+    price: -100, // Ошибка: отрицательная цена
+    quantity: 1,
+    delivery: "courier",
+    isUrgent: false
+}
+
 // Вызываем функцию печати
 printOrder(order1)
 printOrder(order2)
+printOrder(order3)
+printOrder(order4)
